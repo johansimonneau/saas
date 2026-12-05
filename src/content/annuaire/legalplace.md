@@ -18,7 +18,7 @@ seo:
   description: "Avis LegalPlace 2026 : création de société dès 0 € HT hors frais de greffe, Express 199 € HT, comptabilité dès 39 € HT/mois, compte pro et domiciliation."
 screenshots:
   - src: "/tools/legalplace/hero.webp"
-    alt: "Capture de la page d'accueil de LegalPlace : titre « Lancez et pilotez votre société, simplement », boutons « Créer mon entreprise » et « Découvrir nos offres », notes Trustpilot et Google"
+    alt: "Capture de la page d'accueil de LegalPlace : titre « Lancez et pilotez votre société, simplement », boutons « Créer mon entreprise » et « Découvrir nos offres », notes d'avis clients"
     caption: "Capture d'écran de la page d'accueil du site officiel de LegalPlace, relevée le 2026-11-06."
     width: 1400
     height: 875

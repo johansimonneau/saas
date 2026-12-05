@@ -54,8 +54,8 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'BlogPosting', headl
   #progress { position: fixed; top: 0; left: 0; height: 4px; width: 0; background: var(--brand); z-index: 20; }
   .by { font-size: .9rem; }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 2.5rem; align-items: start; }
-  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .side { order: -1; } }
-  .body { font-size: 1.1rem; line-height: 1.75; max-width: 760px; }
+  @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } .side { order: -1; } }
+  .body { font-size: 1.1rem; line-height: 1.75; max-width: 760px; min-width: 0; overflow-wrap: anywhere; }
   .body :global(h2) { scroll-margin-top: 90px; }
   .body :global(h2)::before { content: ''; display: inline-block; width: .55em; height: .55em; background: var(--lime); border: 2px solid var(--ink); border-radius: 4px; margin-right: .45em; }
   .body :global(h3) { margin-top: 1.6em; }
