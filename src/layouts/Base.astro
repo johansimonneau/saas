@@ -22,5 +22,11 @@ const { accent, ...rest } = Astro.props;
   </header>
   <main class="wrap"><slot /></main>
   <Footer />
+  <script>
+    // Décode les données d'identité masquées (voir src/lib/mask.ts). Script groupé : autorisé par la CSP ('self').
+    import { unmask, unmaskAll } from '../lib/unmask';
+    (window as any).__unmask = unmask;
+    unmaskAll();
+  </script>
 </body>
 </html>
