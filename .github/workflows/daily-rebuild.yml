@@ -6,13 +6,18 @@ on:
   schedule:
     - cron: '15 5 * * *'   # 05:15 UTC = 06:15/07:15 à Paris
   workflow_dispatch:
+# Ce workflow n'a besoin d'aucun droit sur le dépôt : il appelle seulement le Deploy Hook.
+permissions: {}
 jobs:
   rebuild:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Déclencher le déploiement Vercel
         env:
           HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
           if [ -z "$HOOK" ]; then echo "Secret VERCEL_DEPLOY_HOOK_URL manquant"; exit 1; fi
-          curl -fsS -X POST "$HOOK"
+          # https uniquement, délai maximal, quelques essais ; l'URL (secrète) n'est jamais affichée.
+          curl --proto '=https' --tlsv1.2 -fsS --max-time 30 --retry 3 --retry-delay 5 -o /dev/null -X POST "$HOOK"
+          echo "Déploiement demandé."

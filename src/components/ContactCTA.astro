@@ -21,7 +21,7 @@ const label = names.join(' ou ');
       <label for={`n-${uid}`}>Votre prénom (facultatif)</label><input id={`n-${uid}`} name="name" autocomplete="given-name" />
       <label for={`m-${uid}`}>Votre question (facultatif)</label><textarea id={`m-${uid}`} name="message" rows="3" maxlength="1000"></textarea>
       <input type="text" name="company_site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" />
-      <label class="ck"><input type="checkbox" name="consent" required /><span>J'accepte que mon e-mail serve à me répondre (<a href="/confidentialite/" target="_blank">confidentialité</a>). *</span></label>
+      <label class="ck"><input type="checkbox" name="consent" required /><span>J'accepte que mon e-mail serve à me répondre (<a href="/confidentialite/" target="_blank" rel="noopener noreferrer">confidentialité</a>). *</span></label>
       <p><button class="btn" type="submit">Envoyer</button></p>
       <p class="msg" role="status"></p>
     </form>

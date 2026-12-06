@@ -2,6 +2,10 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { SITE, CATEGORIES, AUDIENCES, PRICING_MODELS, TEAM_SIZES, REVIEW_LAYOUTS, BLOG_CATEGORIES } from './config';
 
+// Sécurité : seules les URL https:// sont acceptées (refuse javascript:, data:, http:), et les médias sont hébergés ici.
+const httpsUrl = z.string().url().refine(u => u.startsWith('https://'), { message: 'URL https:// requise' });
+const assetPath = z.string().refine(v => v.startsWith('/tools/') || v.startsWith('https://'), { message: 'chemin /tools/... ou URL https:// requis' });
+
 const category = z.enum(CATEGORIES);
 const audience = z.enum(AUDIENCES);
 const pricingModel = z.enum(PRICING_MODELS);
@@ -20,8 +24,8 @@ const reviews = defineCollection({
     layout: z.enum(REVIEW_LAYOUTS).default('classique'),
     tool: z.object({
       name: z.string(),
-      website: z.string().url(),
-      affiliateUrl: z.string().url().optional(),
+      website: httpsUrl,
+      affiliateUrl: httpsUrl.optional(),
       pricing: z.string(),
       bestFor: z.string(),
       freeTrial: z.boolean().default(false),
@@ -38,7 +42,7 @@ const reviews = defineCollection({
     skipIf: z.array(z.string()).default([]),          // … évitez-le si…
     versus: z.object({                                 // layout « duel »
       name: z.string(),
-      affiliateUrl: z.string().url().optional(),
+      affiliateUrl: httpsUrl.optional(),
       rows: z.array(z.object({ label: z.string(), tool: z.string(), other: z.string() })).min(3),
     }).optional(),
     // Preuve d'expérience directe (E-E-A-T). Obligatoire pour publier.
@@ -57,11 +61,11 @@ const annuaire = defineCollection({
   schema: z.object({
     name: z.string(),
     tagline: z.string().max(90),
-    website: z.string().url(),
-    logo: z.string().optional(),               // /tools/<slug>/logo.webp (hébergé ici) ou URL
+    website: httpsUrl,
+    logo: assetPath.optional(),               // /tools/<slug>/logo.webp (hébergé ici) ou URL
     summary: z.string().max(320).optional(),   // « En bref » : réponse directe en 1-2 phrases (SEO + GEO)
     screenshots: z.array(z.object({            // captures hébergées dans /public/tools/<slug>/
-      src: z.string(), alt: z.string(), caption: z.string().optional(),
+      src: assetPath, alt: z.string(), caption: z.string().optional(),
       width: z.number().int().optional(), height: z.number().int().optional(),
     })).default([]),
     plans: z.array(z.object({                  // offres et prix relevés sur la page officielle
@@ -98,7 +102,7 @@ const annuaire = defineCollection({
       country: z.string(),
       founded: z.number().int().optional(),
       teamSize: z.enum(TEAM_SIZES).optional(),
-      linkedin: z.string().url().optional(),
+      linkedin: httpsUrl.optional(),
     }),
     compliance: z.object({
       hosting: z.string().optional(),         // ex. « France », « UE », « États-Unis »
@@ -106,10 +110,10 @@ const annuaire = defineCollection({
       dpa: z.boolean().default(false),
       certifications: z.array(z.string()).default([]),
     }).default({ gdpr: false, dpa: false, certifications: [] }),
-    demoUrl: z.string().url().optional(),
+    demoUrl: httpsUrl.optional(),
     verifiedOn: z.coerce.date().optional(),   // date de la dernière vérification éditoriale
-    sources: z.array(z.object({ title: z.string(), url: z.string().url() })).max(6).default([]),  // sources tierces consultées
-    affiliateUrl: z.string().url().optional(),
+    sources: z.array(z.object({ title: z.string(), url: httpsUrl })).max(6).default([]),  // sources tierces consultées
+    affiliateUrl: httpsUrl.optional(),
     directLink: z.boolean().default(false),   // true = autorise un lien direct vers le site (sinon : formulaire « en savoir plus »)
   }),
 });

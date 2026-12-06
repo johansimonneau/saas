@@ -88,7 +88,7 @@ const toc = [
         </div>
       </div>
       <ToolCTA items={ctaItems} pricing={d.startingPrice ?? d.pricingModel} trial={d.freeTrialDays != null} uid="haut" />
-      {hasLink && d.demoUrl && <p><a class="btn ghost" href={d.demoUrl} rel="nofollow noopener" target="_blank">Voir la démo</a></p>}
+      {hasLink && d.demoUrl && <p><a class="btn ghost" href={d.demoUrl} rel="nofollow noopener noreferrer" target="_blank">Voir la démo</a></p>}
     </header>
 
     <section class="card bref" aria-labelledby="bref">
