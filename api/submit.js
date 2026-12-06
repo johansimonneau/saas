@@ -86,35 +86,53 @@ ${fence}
 Checklist modération : [ ] site réel et actif · [ ] description non copiée · [ ] aucune promesse mensongère · [ ] RGPD plausible · [ ] liens https`};
 }
 
+const MAX_BODY = 40_000;     // octets : le formulaire complet en fait moins de 10 000
+const MIN_FILL_MS = 4_000;   // aucun humain ne remplit ce formulaire en moins de 4 s
+
+const reply = (res, status, error) => res.status(status).json(status === 200 ? { ok: true } : { error });
+
 export default async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
-  // Uniquement depuis le formulaire du site : un autre site ne peut pas faire soumettre un visiteur à son insu.
-  const origin = req.headers.origin;
-  if (origin) { let host = ''; try { host = new URL(origin).host; } catch {} if (host !== req.headers.host) return res.status(403).json({ error: 'Origine non autorisée' }); }
-  if (!String(req.headers['content-type'] || '').startsWith('application/json')) return res.status(415).json({ error: 'Format non supporté' });
-  const b = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : (req.body || {});
-  if (b.company_site) return res.status(200).json({ ok: true }); // honeypot : on fait semblant
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return reply(res, 405, 'Méthode non autorisée'); }
+  // Uniquement depuis le formulaire du site : l'en-tête Origin est obligatoire (tout navigateur l'envoie sur un POST)
+  // et doit être notre propre domaine ; Sec-Fetch-Site, quand il est présent, doit confirmer la même origine.
+  let originHost = '';
+  try { originHost = new URL(req.headers.origin || '').host; } catch {}
+  if (!originHost || originHost !== req.headers.host) return reply(res, 403, 'Origine non autorisée');
+  const site = req.headers['sec-fetch-site'];
+  if (site && site !== 'same-origin') return reply(res, 403, 'Origine non autorisée');
+  if (!String(req.headers['content-type'] || '').startsWith('application/json')) return reply(res, 415, 'Format non supporté');
+  const declared = Number(req.headers['content-length'] || 0);
+  if (declared > MAX_BODY) return reply(res, 413, 'Envoi trop volumineux');
+  let b = {};
+  try { b = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {}); } catch { return reply(res, 400, 'Requête illisible'); }
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return reply(res, 400, 'Requête illisible');
+  if (Buffer.byteLength(JSON.stringify(b)) > MAX_BODY) return reply(res, 413, 'Envoi trop volumineux');
+  if (b.company_site) return reply(res, 200); // honeypot : on fait semblant
+  // Temps de remplissage mesuré par la page : écarte les robots qui postent sans afficher le formulaire.
+  const elapsed = Number(b._e);
+  if (!Number.isFinite(elapsed)) return reply(res, 400, 'Page obsolète : rechargez la page puis réessayez.');
+  if (elapsed < MIN_FILL_MS) return reply(res, 400, 'Envoi trop rapide : patientez quelques secondes puis réessayez.');
   const { d, errors } = validate(b);
-  if (errors.length) return res.status(400).json({ error: errors.join(' · ') });
+  if (errors.length) return reply(res, 400, errors.join(' · '));
   // trim : un retour à la ligne ou un espace collé avec la valeur provoque un refus 401/404.
   const token = (process.env.GITHUB_TOKEN || '').trim(), repo = (process.env.SUBMISSIONS_REPO || '').trim();
-  if (!token || !repo) return res.status(500).json({ error: 'Service de soumission non configuré.' });
+  if (!token || !repo || !/^[\w.-]+\/[\w.-]+$/.test(repo)) { console.error('Soumission : GITHUB_TOKEN ou SUBMISSIONS_REPO absent ou invalide'); return reply(res, 500, 'Service momentanément indisponible.'); }
   const { slug, body } = toIssueBody(d);
-  const r = await fetch(`https://api.github.com/repos/${repo}/issues`, {
-    method: 'POST',
-    headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'content-type': 'application/json', 'user-agent': 'saasbrief-submit' },
-    body: JSON.stringify({ title: `Soumission annuaire : ${d.name}`, body, labels: ['soumission'] }),
-  });
+  let r;
+  try {
+    r = await fetch(`https://api.github.com/repos/${repo}/issues`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'content-type': 'application/json', 'user-agent': 'saasbrief-submit' },
+      body: JSON.stringify({ title: `Soumission annuaire : ${d.name}`, body, labels: ['soumission'] }),
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch (err) { console.error('Soumission : GitHub injoignable', err?.name); return reply(res, 502, 'Envoi impossible pour le moment, réessayez plus tard.'); }
   if (!r.ok) {
-    const detail = await r.text().catch(() => '');
-    console.error(`GitHub a refusé la création de l'issue : ${r.status} (dépôt ${repo})`, detail.slice(0, 300));
-    const HINTS = {
-      401: 'jeton invalide ou expiré',
-      403: 'le jeton n\'a pas la permission Issues (lecture et écriture)',
-      404: 'dépôt introuvable ou non autorisé pour ce jeton (vérifiez SUBMISSIONS_REPO et l\'accès du jeton à ce dépôt)',
-      410: 'les issues sont désactivées sur ce dépôt',
-    };
-    return res.status(502).json({ error: `Envoi impossible (GitHub ${r.status}${HINTS[r.status] ? ' : ' + HINTS[r.status] : ''}).` });
+    // Le détail (401 jeton, 403 droits, 404 dépôt, 410 issues désactivées) reste dans les journaux du serveur :
+    // la réponse publique ne révèle rien de la configuration.
+    console.error(`Soumission : GitHub a refusé la création de l'issue (statut ${r.status}, dépôt ${repo})`);
+    return reply(res, 502, 'Envoi impossible pour le moment, réessayez plus tard.');
   }
   return res.status(200).json({ ok: true, slug });
 }

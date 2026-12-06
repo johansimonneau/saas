@@ -55,7 +55,7 @@ import { CATEGORY_GROUPS, AUDIENCES, PRICING_MODELS, TEAM_SIZES } from '../confi
     <label for="affiliateProgram">Programme d'affiliation (URL, commission)</label><input id="affiliateProgram" name="affiliateProgram" placeholder="Si vous en avez un : nous le proposons à nos lecteurs" />
 
     <input type="text" name="company_site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" />
-    <label class="ck consent"><input type="checkbox" name="consent" required /><span>Je certifie que ces informations sont exactes et j'accepte les <a href="/cgu/" target="_blank">CGU</a> et la <a href="/confidentialite/" target="_blank">politique de confidentialité</a>. *</span></label>
+    <label class="ck consent"><input type="checkbox" name="consent" required /><span>Je certifie que ces informations sont exactes et j'accepte les <a href="/cgu/" target="_blank" rel="noopener noreferrer">CGU</a> et la <a href="/confidentialite/" target="_blank" rel="noopener noreferrer">politique de confidentialité</a>. *</span></label>
     <p><button class="btn" type="submit" id="go">Envoyer ma fiche</button></p>
     <p id="msg" role="status"></p>
   </form>
@@ -71,12 +71,14 @@ import { CATEGORY_GROUPS, AUDIENCES, PRICING_MODELS, TEAM_SIZES } from '../confi
 </style>
 <script>
   const f = document.getElementById('f'), msg = document.getElementById('msg'), go = document.getElementById('go');
+  const t0 = performance.now(); // temps de remplissage, contrôlé par le serveur contre les robots
   f.addEventListener('submit', async e => {
     e.preventDefault();
     if (!f.reportValidity()) return;
     const fd = new FormData(f), data = {};
     for (const k of new Set(fd.keys())) { const all = fd.getAll(k); data[k] = all.length > 1 || ['audiences', 'apps'].includes(k) ? all : all[0]; }
     for (const k of ['frenchSupport', 'api', 'gdpr', 'dpa', 'consent']) data[k] = fd.has(k);
+    data._e = Math.round(performance.now() - t0);
     go.disabled = true; msg.textContent = 'Envoi…';
     try {
       const r = await fetch('/api/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });

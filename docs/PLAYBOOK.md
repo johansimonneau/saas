@@ -118,3 +118,6 @@ Toute fiche doit respecter `docs/STANDARD-FICHE.md` : logo, captures du site off
 - Un fait n'entre dans la fiche que s'il est sur le site officiel ou dans une de ces sources. Ton positif et factuel, rapport final court.
 - Dans les fiches, ne jamais nommer ces sources tierces (voir `docs/STANDARD-FICHE.md`) ; elles figurent seulement dans `sources` et dans le dossier de recherche.
 - Tant que la direction n'a pas testé l'outil, ne pas le mentionner dans la fiche (ni « Notre avis », ni « Pas encore testé »).
+
+## Sécurité
+Mesures en place, réglages à faire côté GitHub/Vercel et routine de contrôle : `docs/SECURITE.md` (signalement : `SECURITY.md`). Règles à ne jamais contourner : pas de HTML brut ni d'URL non-https dans le contenu, pas de lien `mailto:`/`tel:`, identité de l'éditeur uniquement via `<Protected>` dans les pages légales, aucun secret dans le dépôt. Le build (`npm run build`) vérifie ces règles via `scripts/check-content.mjs`.

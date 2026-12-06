@@ -4,12 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/check-todo.mjs && astro build && node scripts/prune-sitemap.mjs",
+    "build": "node scripts/check-todo.mjs && node scripts/check-content.mjs && astro build && node scripts/prune-sitemap.mjs && node scripts/harden-links.mjs && node scripts/check-dist.mjs",
     "preview": "astro preview",
     "new": "node scripts/new-review.mjs",
     "post": "node scripts/new-post.mjs",
     "tool": "node scripts/new-tool.mjs",
-    "check:legal": "node scripts/check-legal.mjs"
+    "check:legal": "node scripts/check-legal.mjs",
+    "check:content": "node scripts/check-content.mjs",
+    "audit:deps": "npm audit --omit=dev --audit-level=moderate"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
