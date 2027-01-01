@@ -87,7 +87,7 @@ const meta = `${SITE.author} · ${fmtDate(d.pubDate)}${d.updatedDate ? ` · mis 
       </div>
     )}
     {L === 'duel' && d.versus && (
-      <table class="duel"><thead><tr><th></th><th>{d.tool.name}</th><th>{d.versus.name}</th></tr></thead>
+      <table class="duel"><thead><tr><th><span class="vh">Critère</span></th><th>{d.tool.name}</th><th>{d.versus.name}</th></tr></thead>
         <tbody>{d.versus.rows.map(r => <tr><th>{r.label}</th><td>{r.tool}</td><td>{r.other}</td></tr>)}</tbody></table>
     )}
     {L === 'verdict' && (
@@ -132,6 +132,7 @@ const meta = `${SITE.author} · ${fmtDate(d.pubDate)}${d.updatedDate ? ` · mis 
   </article>
 </Base>
 <style>
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* lecteurs d'écran seulement */
   .small { font-size: .85rem; }
   .qa { border-top: 2px solid var(--ink); padding: .8rem 0; max-width: 760px; } .qa h3 { margin: 0 0 .3rem; font-size: 1.1rem; } .qa p { margin: 0; }
   .prose { max-width: 720px; }
