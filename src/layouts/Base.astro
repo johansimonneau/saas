@@ -27,6 +27,11 @@ const { accent, ...rest } = Astro.props;
     import { unmask, unmaskAll } from '../lib/unmask';
     (window as any).__unmask = unmask;
     unmaskAll();
+    // Tableaux qui défilent dans leur cadre (mobile) : atteignables au clavier, uniquement quand ils débordent.
+    const scrollTables = new ResizeObserver(entries => entries
+      .map(({ target }) => [target, target.scrollWidth > target.clientWidth] as const)
+      .forEach(([t, overflows]) => overflows ? t.setAttribute('tabindex', '0') : t.removeAttribute('tabindex')));
+    document.querySelectorAll('table').forEach(t => scrollTables.observe(t));
   </script>
 </body>
 </html>

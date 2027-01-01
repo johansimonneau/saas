@@ -33,7 +33,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'BlogPosting', headl
           <li class="card rk">
             <span class="rank">{i + 1}</span>
             <div>
-              <h3>{r.slug && toolIds.has(r.slug) ? <a href={`/annuaire/${r.slug}/`}>{r.name}</a> : r.name}
+              <h3 aria-level="2">{r.slug && toolIds.has(r.slug) ? <a href={`/annuaire/${r.slug}/`}>{r.name}</a> : r.name}
                 {r.tested ? <span class="chip lime">Testé par la rédaction</span> : <span class="chip">Classé sur critères publics</span>}</h3>
               <p class="muted">{r.bestFor}{r.price && ` · ${r.price}`}</p>
               <p>{r.verdict}</p>

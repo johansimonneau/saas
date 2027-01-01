@@ -49,10 +49,13 @@ th { background: #f0edff; }
 .muted { color: var(--muted); }
 .stack { display: flex; flex-wrap: wrap; gap: .4rem; }
 input, select, textarea { font: inherit; width: 100%; padding: .6rem .7rem; border: 2px solid var(--ink); border-radius: 10px; background: #fff; }
-input:focus, select:focus, textarea:focus { outline: 3px solid var(--lime); }
+/* Focus : bande lime encadrée d'encre, visible sur fond blanc (le lime seul n'offre que 1,1:1). */
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--ink); outline-offset: 4px; box-shadow: 0 0 0 4px var(--lime); }
 label { font-weight: 700; font-size: .92rem; display: block; margin-bottom: .25rem; }
 @media (max-width: 640px) {
   .nav { gap: .7rem; }
+  /* Zone tactile de 44 px sans changer la mise en page (padding compensé par une marge négative). */
+  .nav a:not(.btn) { padding: .65rem .15rem; margin: -.65rem -.15rem; }
   .site-header .wrap { padding-top: .5rem; padding-bottom: .5rem; }
   .nav .btn { padding: .35rem .7rem; font-size: .85rem; box-shadow: 2px 2px 0 var(--ink); }
 }
